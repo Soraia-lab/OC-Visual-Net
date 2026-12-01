@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OC Visual Net - Home</title>
+    <!-- Pixelated font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            background-color: #f7e1d7; /* Soft retro peach background */
+            color: #4a3b32;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Pixel Header & Menu Button */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px; 
+            background-color: #ffb5a7;
+            padding: 10px 15px;
+            border: 4px solid #4a3b32;
+            box-shadow: 4px 4px 0px #4a3b32;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: #4a3b32;
+        }
+
+        .menu-button {
+            background: #fcd5ce;
+            border: 3px solid #4a3b32;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 2px 10px;
+            line-height: 1;
+            box-shadow: 2px 2px 0px #4a3b32;
+        }
+
+        .menu-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        /* Pixel Sidebar */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #2b2d42;
+            overflow-x: hidden;
+            transition: 0.2s;
+            padding-top: 60px;
+            z-index: 10;
+            border-right: 4px solid #4a3b32;
+        }
+
+        .sidebar a {
+            padding: 12px 24px;
+            text-decoration: none;
+            font-size: 24px;
+            color: #edf2f4;
+            display: block;
+            transition: 0.1s;
+            font-family: 'VT323', monospace;
+        }
+
+        .sidebar a:hover {
+            color: #ffb5a7;
+            background-color: #1a1c29;
+        }
+
+        .sidebar .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 30px;
+            padding: 0;
+        }
+
+        /* Main Container & Boxes */
+        .content-area {
+            margin-top: 20px;
+            max-width: 600px;
+        }
+
+        .pixel-box {
+            background: #ffffff;
+            padding: 20px;
+            border: 4px solid #4a3b32;
+            box-shadow: 6px 6px 0px #4a3b32;
+            margin-bottom: 25px;
+        }
+
+        .pixel-box h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: #d90429;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #4a3b32;
+            padding-bottom: 8px;
+        }
+
+        .pixel-box p {
+            margin: 10px 0;
+            font-size: 22px;
+            line-height: 1.4;
+        }
+
+        /* Pixel Navigation Buttons */
+        .quick-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .pixel-btn {
+            background-color: #b5e2fa;
+            color: #4a3b32;
+            border: 3px solid #4a3b32;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            box-shadow: 3px 3px 0px #4a3b32;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .pixel-btn:hover {
+            background-color: #89cff0;
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .pixel-btn-peach {
+            background-color: #fcd5ce;
+        }
+
+        .pixel-btn-peach:hover {
+            background-color: #ffb5a7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header with Sidebar Menu Button -->
+    <div class="header">
+        <button onclick="openSidebar()" class="menu-button">&#9632;</button>
+        <h1>OC VISUAL NET</h1>
+    </div>
+    <hr style="border: 2px solid #4a3b32;">
+
+    <!-- Sidebar Element -->
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="close-btn" onclick="closeSidebar()">&times;</a>
+        <a href="index.html">Home</a>
+        <a href="feed.html">Feed</a>
+        <a href="profile.html">Profile</a>
+        <a href="ocs.html">Ocs</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-area">
+        
+        <!-- Welcome / About Box -->
+        <div class="pixel-box">
+            <h2>WELCOME TO OC VISUAL NET!</h2>
+            <p>🌟 <strong>What is this place?</strong> OC Visual Net is your cozy, retro digital corner designed specifically for artists, writers, and creators to showcase their Original Characters (OCs) and share pixelated thoughts with friends!</p>
+            <p>🎨 <strong>What can you do here?</strong></p>
+            <ul style="margin: 5px 0 15px 20px; padding: 0;">
+                <li><strong>Feed:</strong> Post updates, share artwork, leave likes, and chat with comments.</li>
+                <li><strong>Profile:</strong> Set up your custom avatar, username, and bio.</li>
+                <li><strong>OCs:</strong> Catalog all your original characters, keep track of their ages, birthdays, and backstories.</li>
+            </ul>
+            <p>Everything saves right inside your browser, so your pixel universe stays safe as you explore!</p>
+            
+            <div class="quick-links">
+                <a href="feed.html" class="pixel-btn">GO TO FEED</a>
+                <a href="ocs.html" class="pixel-btn pixel-btn-peach">VIEW OCS</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Sidebar Toggle Functions
+        function openSidebar() {
+            document.getElementById("mySidebar").style.width = "220px";
+        }
+
+        function closeSidebar() {
+            document.getElementById("mySidebar").style.width = "0";
+        }
+    </script>
+
+</body>
+</html>

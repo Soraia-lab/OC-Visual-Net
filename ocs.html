@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel OCs</title>
+   
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            background-color: #f7e1d7; 
+            color: #4a3b32;
+            margin: 0;
+            padding: 20px;
+        }
+
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px; 
+            background-color: #ffb5a7;
+            padding: 10px 15px;
+            border: 4px solid #4a3b32;
+            box-shadow: 4px 4px 0px #4a3b32;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: #4a3b32;
+        }
+
+        .menu-button {
+            background: #fcd5ce;
+            border: 3px solid #4a3b32;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 2px 10px;
+            line-height: 1;
+            box-shadow: 2px 2px 0px #4a3b32;
+        }
+
+        .menu-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #2b2d42;
+            overflow-x: hidden;
+            transition: 0.2s;
+            padding-top: 60px;
+            z-index: 10;
+            border-right: 4px solid #4a3b32;
+        }
+
+        .sidebar a {
+            padding: 12px 24px;
+            text-decoration: none;
+            font-size: 24px;
+            color: #edf2f4;
+            display: block;
+            transition: 0.1s;
+            font-family: 'VT323', monospace;
+        }
+
+        .sidebar a:hover {
+            color: #ffb5a7;
+            background-color: #1a1c29;
+        }
+
+        .sidebar .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 30px;
+            padding: 0;
+        }
+
+        
+        .content-area {
+            margin-top: 20px;
+            max-width: 600px;
+        }
+
+        
+        .pixel-box {
+            background: #ffffff;
+            padding: 20px;
+            border: 4px solid #4a3b32;
+            box-shadow: 6px 6px 0px #4a3b32;
+            margin-bottom: 25px;
+        }
+
+        .pixel-box h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: #d90429;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #4a3b32;
+            padding-bottom: 8px;
+        }
+
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: #4a3b32;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 3px solid #4a3b32;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            background-color: #fff9f5;
+            outline: none;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 70px;
+        }
+
+        
+        .pixel-btn {
+            background-color: #b5e2fa;
+            color: #4a3b32;
+            border: 3px solid #4a3b32;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            box-shadow: 3px 3px 0px #4a3b32;
+        }
+
+        .pixel-btn:hover {
+            background-color: #89cff0;
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .pixel-btn-peach {
+            background-color: #fcd5ce;
+        }
+
+        .pixel-btn-peach:hover {
+            background-color: #ffb5a7;
+        }
+
+       
+        .oc-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .oc-card {
+            background: #ffffff;
+            border: 3px solid #4a3b32;
+            box-shadow: 4px 4px 0px #4a3b32;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            position: relative;
+        }
+
+        .oc-avatar {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border: 3px solid #4a3b32;
+            background-color: #fff9f5;
+            flex-shrink: 0;
+        }
+
+        .oc-info {
+            flex-grow: 1;
+        }
+
+        .oc-name {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #d90429;
+            margin: 0 0 5px 0;
+        }
+
+        .oc-details {
+            font-size: 18px;
+            margin: 2px 0;
+            color: #4a3b32;
+        }
+
+        .delete-oc-btn {
+            background-color: #ffadad;
+            color: #4a3b32;
+            border: 2px solid #4a3b32;
+            padding: 2px 6px;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            box-shadow: 2px 2px 0px #4a3b32;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .delete-oc-btn:hover {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        #file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+   
+    <div class="header">
+        <button onclick="openSidebar()" class="menu-button">&#9632;</button>
+        <h1>PIXEL OCS</h1>
+    </div>
+    <hr style="border: 2px solid #4a3b32;">
+
+  
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="close-btn" onclick="closeSidebar()">&times;</a>
+        <a href="index.html">Home</a>
+        <a href="feed.html">Feed</a>
+        <a href="profile.html">Profile</a>
+        <a href="ocs.html">Ocs</a>
+    </div>
+
+   
+    <div class="content-area">
+        
+        
+        <div id="main-screen">
+            <button class="pixel-btn" onclick="goToNewOc()">+ NEW OC</button>
+            <div style="margin-top: 20px;" id="ocListContainer"></div>
+        </div>
+
+        
+        <div id="new-oc-screen" class="pixel-box" style="display: none;">
+            <h2>CREATE NEW OC</h2>
+            
+            <form id="ocForm" onsubmit="saveOc(event)">
+                <div class="form-group" style="text-align: center;">
+                    <img id="ocPreview" src="https://via.placeholder.com/80?text=OC" style="width:80px; height:80px; object-fit:cover; border:3px solid #4a3b32; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto;"><br>
+                    <input type="file" id="file-input" accept="image/*" onchange="previewOcImage(event)">
+                    <label for="file-input" class="pixel-btn pixel-btn-peach" style="display:inline-block; font-size:9px; padding:6px 12px;">UPLOAD OC IMAGE</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="ocName">Name</label>
+                    <input type="text" id="ocName" placeholder="OC Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ocAge">Age</label>
+                    <input type="text" id="ocAge" placeholder="OC Age">
+                </div>
+
+                <div class="form-group">
+                    <label for="ocBirthday">Birthday</label>
+                    <input type="date" id="ocBirthday">
+                </div>
+
+                <div class="form-group">
+                    <label for="ocBio">Bio / Details</label>
+                    <textarea id="ocBio" placeholder="Short description..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="pixel-btn">SAVE OC</button>
+                    <button type="button" class="pixel-btn pixel-btn-peach" onclick="cancelNewOc()">CANCEL</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        
+        function openSidebar() {
+            document.getElementById("mySidebar").style.width = "220px";
+        }
+
+        function closeSidebar() {
+            document.getElementById("mySidebar").style.width = "0";
+        }
+
+        window.onload = function() {
+            renderOcList();
+        }
+
+        function goToNewOc() {
+            document.getElementById('main-screen').style.display = 'none';
+            document.getElementById('new-oc-screen').style.display = 'block';
+        }
+
+        function cancelNewOc() {
+            document.getElementById('ocForm').reset();
+            document.getElementById('ocPreview').src = "https://via.placeholder.com/80?text=OC";
+            document.getElementById('new-oc-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'block';
+        }
+
+        let uploadedOcImage = "";
+        function previewOcImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedOcImage = e.target.result;
+                    document.getElementById('ocPreview').src = uploadedOcImage;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveOc(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('ocName').value.trim();
+            const age = document.getElementById('ocAge').value.trim();
+            const birthday = document.getElementById('ocBirthday').value;
+            const bio = document.getElementById('ocBio').value.trim();
+
+            if (!name) {
+                alert("Please give your OC a name!");
+                return;
+            }
+
+            let ocs = JSON.parse(localStorage.getItem("userOcs")) || [];
+
+            const newOc = {
+                id: Date.now(),
+                name: name,
+                age: age,
+                birthday: birthday,
+                bio: bio,
+                image: uploadedOcImage || "https://via.placeholder.com/80?text=OC"
+            };
+
+            ocs.unshift(newOc);
+            localStorage.setItem("userOcs", JSON.stringify(ocs));
+
+           
+            document.getElementById('ocForm').reset();
+            uploadedOcImage = "";
+            document.getElementById('ocPreview').src = "https://via.placeholder.com/80?text=OC";
+            document.getElementById('new-oc-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'block';
+
+            renderOcList();
+        }
+
+        function deleteOc(ocId) {
+            let ocs = JSON.parse(localStorage.getItem("userOcs")) || [];
+            ocs = ocs.filter(oc => oc.id !== ocId);
+            localStorage.setItem("userOcs", JSON.stringify(ocs));
+            renderOcList();
+        }
+
+        function renderOcList() {
+            const container = document.getElementById('ocListContainer');
+            if (!container) return;
+
+            let ocs = JSON.parse(localStorage.getItem("userOcs")) || [];
+
+            if (ocs.length === 0) {
+                container.innerHTML = "<p style='color: #8d7b68;'>No OCs created yet. Click '+ NEW OC' to add one!</p>";
+                return;
+            }
+
+            let html = '<div class="oc-grid">';
+            ocs.forEach(oc => {
+                html += `
+                    <div class="oc-card">
+                        <button class="delete-oc-btn" onclick="deleteOc(${oc.id})">X</button>
+                        <img src="${escapeHtml(oc.image)}" class="oc-avatar" alt="OC Avatar">
+                        <div class="oc-info">
+                            <h3 class="oc-name">${escapeHtml(oc.name)}</h3>
+                            ${oc.age ? `<p class="oc-details"><strong>Age:</strong> ${escapeHtml(oc.age)}</p>` : ''}
+                            ${oc.birthday ? `<p class="oc-details"><strong>Birthday:</strong> ${escapeHtml(oc.birthday)}</p>` : ''}
+                            ${oc.bio ? `<p class="oc-details" style="font-size: 16px; margin-top: 5px;">${escapeHtml(oc.bio)}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+
+</body>
+</html>
