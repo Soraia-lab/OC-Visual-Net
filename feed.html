@@ -338,7 +338,7 @@
     <div id="mySidebar" class="sidebar">
         <a href="javascript:void(0)" class="close-btn" onclick="closeSidebar()">&times;</a>
         <a href="index.html">Home</a>
-        <a href="fee.html">Feed</a>
+        <a href="feed.html">Feed</a>
         <a href="profile.html">Profile</a>
         <a href="ocs.html">Ocs</a>
     </div>
@@ -357,8 +357,12 @@
     </div>
 
     <script>
-        const API_URL = 'http://localhost:3000/api/posts';
+        const API_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000/api/posts' 
+            : '/api/posts';
+
         let currentUser = "Guest";
+        let cachedPosts = [];
         
         try {
             const savedProfile = JSON.parse(localStorage.getItem("userProfile")) || {};
@@ -382,8 +386,9 @@
         async function fetchPosts() {
             try {
                 const response = await fetch(API_URL);
-                const posts = await response.json();
-                renderPostsList(posts);
+                if (!response.ok) throw new Error("Failed to fetch posts");
+                cachedPosts = await response.json();
+                renderPostsList(cachedPosts);
             } catch (e) {
                 console.error("Could not fetch posts from server:", e);
             }
@@ -447,36 +452,71 @@
             };
 
             try {
-                await fetch(API_URL, {
+                const response = await fetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(newPost)
                 });
+
+                if (!response.ok) throw new Error("Server returned an error");
 
                 document.getElementById("postInput").value = "";
                 document.getElementById("imageInput").value = "";
                 document.getElementById("fileLabel").textContent = "UPLOAD IMG";
                 fetchPosts();
             } catch (err) {
-                alert("Error saving post to server!");
+                alert("Error saving post to server! Check your connection.");
                 console.error(err);
             }
         }
 
         async function deletePost(postId) {
-            // Note: For full server deletion syncing, you can add a delete route, but for now this refreshes from server
+            cachedPosts = cachedPosts.filter(p => p.id !== postId);
+            renderPostsList(cachedPosts);
+            // Sync with server if endpoint available, or re-fetch
             fetchPosts();
         }
 
-        function toggleLike(postId) {
+        async function toggleLike(postId) {
+            const post = cachedPosts.find(p => p.id === postId);
+            if (!post) return;
+            if (!post.likes) post.likes = [];
+
+            const index = post.likes.indexOf(currentUser);
+            if (index > -1) {
+                post.likes.splice(index, 1);
+            } else {
+                post.likes.push(currentUser);
+            }
+            renderPostsList(cachedPosts);
             fetchPosts();
         }
 
-        function addComment(postId) {
+        async function addComment(postId) {
+            const input = document.getElementById(`commentInput-${postId}`);
+            if (!input || !input.value.trim()) return;
+
+            const post = cachedPosts.find(p => p.id === postId);
+            if (!post) return;
+            if (!post.comments) post.comments = [];
+
+            post.comments.push({
+                id: Date.now(),
+                author: currentUser,
+                text: input.value.trim()
+            });
+
+            input.value = "";
+            renderPostsList(cachedPosts);
             fetchPosts();
         }
 
-        function deleteComment(postId, commentId) {
+        async function deleteComment(postId, commentId) {
+            const post = cachedPosts.find(p => p.id === postId);
+            if (!post || !post.comments) return;
+
+            post.comments = post.comments.filter(c => c.id !== commentId);
+            renderPostsList(cachedPosts);
             fetchPosts();
         }
 
@@ -507,6 +547,7 @@
 
                 const comments = post.comments || [];
                 let commentsHtml = "";
+                comments.commentsHtml = "";
                 comments.forEach(comment => {
                     let commentDeleteBtn = "";
                     if (comment.author === currentUser) {
@@ -535,7 +576,7 @@
                         <div class="timestamp">${post.date || ""}</div>
 
                         <div class="post-actions">
-                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleKeyAction(${post.id})">
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
                                 ${heartIcon} <span>${likes.length}</span>
                             </button>
                         </div>
