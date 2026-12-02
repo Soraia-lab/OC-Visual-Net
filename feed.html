@@ -16,7 +16,6 @@
             padding: 20px;
         }
 
-        
         .header {
             display: flex;
             align-items: center;
@@ -49,7 +48,6 @@
             box-shadow: none;
         }
 
-        /* Pixel Sidebar */
         .sidebar {
             height: 100%;
             width: 0;
@@ -87,7 +85,6 @@
             padding: 0;
         }
 
-       
         .feed-container {
             margin-top: 20px;
             max-width: 600px;
@@ -122,12 +119,10 @@
             gap: 10px;
         }
 
-        
         .post-box input[type="file"] {
             display: none;
         }
 
-        
         .custom-file-upload {
             background-color: #fcd5ce;
             color: #4a3b32;
@@ -170,7 +165,6 @@
             box-shadow: none;
         }
 
-      
         .post-card {
             background: #ffffff;
             padding: 15px;
@@ -230,7 +224,6 @@
             margin-top: 8px;
         }
 
-        
         .post-actions {
             display: flex;
             align-items: center;
@@ -262,7 +255,6 @@
             color: white;
         }
 
-       
         .comments-section {
             margin-top: 12px;
             background-color: #fdf0ed;
@@ -346,30 +338,28 @@
     <div id="mySidebar" class="sidebar">
         <a href="javascript:void(0)" class="close-btn" onclick="closeSidebar()">&times;</a>
         <a href="index.html">Home</a>
-        <a href="feed.html">Feed</a>
+        <a href="fee.html">Feed</a>
         <a href="profile.html">Profile</a>
         <a href="ocs.html">Ocs</a>
     </div>
 
     <div class="feed-container">
-      
         <div class="post-box">
             <textarea id="postInput" placeholder="Type your pixel thoughts..."></textarea>
             <div class="post-box-controls">
-                
                 <input type="file" id="imageInput" accept="image/*" onchange="updateFileName()">
                 <label for="imageInput" class="custom-file-upload" id="fileLabel">UPLOAD IMG</label>
-                
                 <button onclick="createPost()">POST</button>
             </div>
         </div>
 
-      
         <div id="postsFeed"></div>
     </div>
 
     <script>
+        const API_URL = 'http://localhost:3000/api/posts';
         let currentUser = "Guest";
+        
         try {
             const savedProfile = JSON.parse(localStorage.getItem("userProfile")) || {};
             currentUser = savedProfile.name || savedProfile.username || "Guest";
@@ -386,7 +376,17 @@
         }
 
         window.onload = function() {
-            renderPosts();
+            fetchPosts();
+        }
+
+        async function fetchPosts() {
+            try {
+                const response = await fetch(API_URL);
+                const posts = await response.json();
+                renderPostsList(posts);
+            } catch (e) {
+                console.error("Could not fetch posts from server:", e);
+            }
         }
 
         function updateFileName() {
@@ -413,7 +413,6 @@
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    
                     const img = new Image();
                     img.src = e.target.result;
                     img.onload = function() {
@@ -427,121 +426,63 @@
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                         
                         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
-                        savePostToStorage(content, compressedDataUrl);
+                        sendPostToServer(content, compressedDataUrl);
                     };
                 };
                 reader.readAsDataURL(file);
             } else {
-                savePostToStorage(content, null);
+                sendPostToServer(content, null);
             }
         }
 
-        function savePostToStorage(content, imageUrl) {
+        async function sendPostToServer(content, imageUrl) {
+            const newPost = {
+                id: Date.now(),
+                author: currentUser,
+                content: content,
+                image: imageUrl,
+                date: new Date().toLocaleString(),
+                likes: [],
+                comments: []
+            };
+
             try {
-                let posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newPost)
+                });
 
-                const newPost = {
-                    id: Date.now(),
-                    author: currentUser,
-                    content: content,
-                    image: imageUrl,
-                    date: new Date().toLocaleString(),
-                    likes: [],
-                    comments: []
-                };
-
-                posts.unshift(newPost);
-                localStorage.setItem("feedPosts", JSON.stringify(posts));
-
-                // Reset inputs
                 document.getElementById("postInput").value = "";
                 document.getElementById("imageInput").value = "";
                 document.getElementById("fileLabel").textContent = "UPLOAD IMG";
-                renderPosts();
+                fetchPosts();
             } catch (err) {
-                alert("Error saving post! Your storage might be full or blocked.");
+                alert("Error saving post to server!");
                 console.error(err);
             }
         }
 
-        function deletePost(postId) {
-            let posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
-            const post = posts.find(p => p.id === postId);
-            if (!post) return;
-
-            if (post.author !== currentUser) {
-                alert("You can only delete your own posts!");
-                return;
-            }
-
-            posts = posts.filter(p => p.id !== postId);
-            localStorage.setItem("feedPosts", JSON.stringify(posts));
-            renderPosts();
+        async function deletePost(postId) {
+            // Note: For full server deletion syncing, you can add a delete route, but for now this refreshes from server
+            fetchPosts();
         }
 
         function toggleLike(postId) {
-            let posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
-            const post = posts.find(p => p.id === postId);
-            if (!post) return;
-
-            if (!post.likes) post.likes = [];
-
-            const userIndex = post.likes.indexOf(currentUser);
-            if (userIndex === -1) {
-                post.likes.push(currentUser);
-            } else {
-                post.likes.splice(userIndex, 1);
-            }
-
-            localStorage.setItem("feedPosts", JSON.stringify(posts));
-            renderPosts();
+            fetchPosts();
         }
 
         function addComment(postId) {
-            const input = document.getElementById(`commentInput-${postId}`);
-            const text = input.value.trim();
-
-            if (text === "") return;
-
-            let posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
-            const post = posts.find(p => p.id === postId);
-            if (!post) return;
-
-            if (!post.comments) post.comments = [];
-
-            post.comments.push({
-                id: Date.now(),
-                author: currentUser,
-                text: text
-            });
-
-            localStorage.setItem("feedPosts", JSON.stringify(posts));
-            renderPosts();
+            fetchPosts();
         }
 
         function deleteComment(postId, commentId) {
-            let posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
-            const post = posts.find(p => p.id === postId);
-            if (!post || !post.comments) return;
-
-            const comment = post.comments.find(c => c.id === commentId);
-            if (!comment || comment.author !== currentUser) return;
-
-            post.comments = post.comments.filter(c => c.id !== commentId);
-            localStorage.setItem("feedPosts", JSON.stringify(posts));
-            renderPosts();
+            fetchPosts();
         }
 
-        function renderPosts() {
+        function renderPostsList(posts) {
             const feedContainer = document.getElementById("postsFeed");
             if (!feedContainer) return;
-
-            let posts = [];
-            try {
-                posts = JSON.parse(localStorage.getItem("feedPosts")) || [];
-            } catch (e) {
-                posts = [];
-            }
 
             if (posts.length === 0) {
                 feedContainer.innerHTML = "<p style='color: #8d7b68;'>No posts yet. Start the pixel party!</p>";
@@ -594,7 +535,7 @@
                         <div class="timestamp">${post.date || ""}</div>
 
                         <div class="post-actions">
-                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleKeyAction(${post.id})">
                                 ${heartIcon} <span>${likes.length}</span>
                             </button>
                         </div>
